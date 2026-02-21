@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>📦 Віртуальний Склад</title>
+  <style>
+    :root{
+      --bg:#0f1115;
+      --panel:#151a20;
+      --panel2:#11161c;
+      --text:#e8edf3;
+      --muted:#97a3b6;
+      --stroke:#243041;
+      --accent:#2bb7c9;
+      --accent2:#20a6b7;
+      --danger:#ff5c7a;
+      --ok:#35d07f;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 14px;
+      --font: ui-sans-serif, -apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:linear-gradient(180deg,#0b0d11 0%, #0f1115 40%, #0f1115 100%);
+      color:var(--text); font-family:var(--font);
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:18px 16px 34px}
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:8px 4px 14px;
+    }
+    .title{
+      display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px;
+      font-size:28px;
+    }
+    .title small{font-weight:600;color:var(--muted);font-size:13px}
+    .chiprow{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .label{color:var(--muted); font-weight:600}
+    .seg{
+      display:flex; background:var(--panel2); border:1px solid var(--stroke);
+      border-radius:999px; padding:4px; gap:4px; box-shadow:var(--shadow);
+    }
+    .seg button{
+      border:0; background:transparent; color:var(--muted);
+      padding:10px 16px; border-radius:999px; font-weight:800; cursor:pointer;
+    }
+    .seg button.active{background:var(--accent); color:#062126}
+    .tabs{
+      display:flex; gap:10px; margin:14px 0 18px; flex-wrap:wrap;
+    }
+    .tabbtn{
+      flex:1 1 160px;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      border:1px solid var(--stroke); background:var(--panel2); color:var(--muted);
+      padding:14px 14px; border-radius:16px; cursor:pointer; font-weight:800;
+    }
+    .tabbtn.active{background:rgba(43,183,201,.18); color:var(--text); border-color:rgba(43,183,201,.55)}
+    .panel{
+      background:rgba(21,26,32,.88);
+      border:1px solid var(--stroke);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .grid{
+      display:grid; gap:14px;
+    }
+    .grid.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media (max-width:720px){ .grid.cards{grid-template-columns:1fr} }
+    .card{
+      background:linear-gradient(180deg, rgba(17,22,28,.75), rgba(21,26,32,.75));
+      border:1px solid var(--stroke);
+      border-radius:var(--radius);
+      padding:16px;
+    }
+    .card .k{color:var(--muted); font-weight:700; margin-bottom:10px}
+    .card .v{font-size:34px; font-weight:900}
+    .muted{color:var(--muted)}
+    .h2{font-size:26px; font-weight:900; margin:10px 0 14px}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+    .spacer{flex:1}
+    .btn{
+      border:1px solid var(--stroke);
+      background:var(--panel2);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:800;
+    }
+    .btn.primary{background:var(--accent); color:#062126; border-color:rgba(43,183,201,.6)}
+    .btn.danger{background:rgba(255,92,122,.12); border-color:rgba(255,92,122,.35); color:#ffd1da}
+    .btn.ghost{background:transparent}
+    .btn:active{transform:translateY(1px)}
+    .form{
+      display:grid; gap:12px;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    @media (max-width:720px){ .form{grid-template-columns:1fr} }
+    .field label{display:block;color:var(--muted);font-weight:700;margin:0 0 6px}
+    .field input, .field select, .field textarea{
+      width:100%; background:var(--panel2); color:var(--text);
+      border:1px solid var(--stroke); border-radius:14px;
+      padding:12px 12px; outline:none;
+    }
+    .field textarea{min-height:90px; resize:vertical}
+    .tablewrap{overflow:auto; border:1px solid var(--stroke); border-radius:16px}
+    table{width:100%; border-collapse:separate; border-spacing:0; min-width:780px}
+    th, td{padding:12px 12px; border-bottom:1px solid rgba(36,48,65,.65); vertical-align:top}
+    th{position:sticky; top:0; background:rgba(17,22,28,.95); color:var(--muted); font-size:12px; letter-spacing:.3px; text-transform:uppercase}
+    tr:hover td{background:rgba(43,183,201,.06)}
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px; font-weight:800; font-size:12px;
+      border:1px solid var(--stroke); background:rgba(17,22,28,.75); color:var(--muted);
+    }
+    .badge.low{border-color:rgba(255,92,122,.35); background:rgba(255,92,122,.10); color:#ffd1da}
+    .badge.ok{border-color:rgba(53,208,127,.35); background:rgba(53,208,127,.10); color:#c9ffe2}
+    .hr{height:1px;background:rgba(36,48,65,.7);margin:16px 0}
+    .toast{
+      position:fixed; left:50%; transform:translateX(-50%);
+      bottom:18px; background:rgba(21,26,32,.96); border:1px solid var(--stroke);
+      border-radius:999px; padding:10px 14px; box-shadow:var(--shadow);
+      color:var(--text); font-weight:800; display:none;
+      max-width:92vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .right{ text-align:right }
+    .mini{font-size:12px;color:var(--muted)}
+    .two{display:grid; gap:14px; grid-template-columns: 1.2fr .8fr}
+    @media (max-width:900px){ .two{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">📦 Віртуальний Склад <small id="ver">v1 • local</small></div>
+
+      <div class="chiprow">
+        <div class="label">Валюта:</div>
+        <div class="seg" id="currencySeg">
+          <button data-cur="UAH" class="active">UAH</button>
+          <button data-cur="USD">USD</button>
+          <button data-cur="CNY">CNY</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tabbtn active" data-tab="dash">📊 Дашборд</button>
+      <button class="tabbtn" data-tab="products">📦 Товари</button>
+      <button class="tabbtn" data-tab="clients">👥 Клієнти</button>
+      <button class="tabbtn" data-tab="sales">💰 Продажі</button>
+    </div>
+
+    <!-- DASH -->
+    <section class="panel" id="tab-dash">
+      <div class="grid cards">
+        <div class="card">
+          <div class="k">Загальний прибуток</div>
+          <div class="v" id="kpiProfit">0.00 ₴</div>
+        </div>
+        <div class="card">
+          <div class="k">Оборот</div>
+          <div class="v" id="kpiRevenue">0.00 ₴</div>
+        </div>
+        <div class="card">
+          <div class="k">Витрати</div>
+          <div class="v" id="kpiExpenses">0.00 ₴</div>
+        </div>
+        <div class="card">
+          <div class="k">Товарів на складі</div>
+          <div class="v" id="kpiItems">0</div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="two">
+        <div class="card">
+          <div class="row">
+            <div class="h2" style="margin:0">Низькі залишки</div>
+            <div class="spacer"></div>
+            <span class="mini">поріг:</span>
+            <select id="lowThreshold" class="btn" style="padding:10px 12px;border-radius:12px">
+              <option value="1">≤ 1</option>
+              <option value="2">≤ 2</option>
+              <option value="3" selected>≤ 3</option>
+              <option value="5">≤ 5</option>
+              <option value="10">≤ 10</option>
+            </select>
+          </div>
+          <div id="lowList" class="muted" style="padding-top:10px">Поки що тихо, як у складі о 3-й ночі 😄</div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="h2" style="margin:0">Курси</div>
+              <div class="mini">Використовуються для перерахунку в UAH</div>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn primary" id="saveRatesBtn">Зберегти</button>
+          </div>
+
+          <div class="form" style="margin-top:12px">
+            <div class="field">
+              <label>USD → UAH</label>
+              <input id="rateUSD" inputmode="decimal" placeholder="наприклад 40.20" />
+            </div>
+            <div class="field">
+              <label>CNY → UAH</label>
+              <input id="rateCNY" inputmode="decimal" placeholder="наприклад 5.55" />
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div class="mini">
+            ⚠️ Продажі/прибуток рахуються в UAH, а перемикач валюти — це лише “як показувати цифри”.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="panel" id="tab-products" style="display:none">
+      <div class="row">
+        <div class="h2">Товари</div>
+        <div class="spacer"></div>
+        <button class="btn" id="exportProducts">📦 Експорт CSV</button>
+        <button class="btn danger" id="wipeAll">🧨 Скинути все</button>
+      </div>
+
+      <div class="card">
+        <div class="h2" style="margin-top:0">Додати товар / прихід</div>
+        <div class="form">
+          <div class="field">
+            <label>SKU (унікально)</label>
+            <input id="pSku" placeholder="IPAD-CASE-13-RED" />
+          </div>
+          <div class="field">
+            <label>Назва</label>
+            <input id="pName" placeholder="Чохол iPad Pro 13 (червоний)" />
+          </div>
+
+          <div class="field">
+            <label>Ціна закупки</label>
+            <input id="pBuy" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Валюта закупки</label>
+            <select id="pBuyCur">
+              <option value="UAH">UAH</option>
+              <option value="USD">USD</option>
+              <option value="CNY">CNY</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>К-сть (прихід)</label>
+            <input id="pQty" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Додаткові витрати (UAH) (доставка/комісії)</label>
+            <input id="pInExtra" inputmode="decimal" placeholder="0" />
+          </div>
+
+          <div class="field">
+            <label>Ціна продажу (UAH) (орієнтир)</label>
+            <input id="pSell" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Поріг “низький залишок”</label>
+            <input id="pLow" inputmode="numeric" placeholder="3" />
+          </div>
+
+          <div class="field" style="grid-column:1/-1">
+            <label>Коментар</label>
+            <input id="pNote" placeholder="партія / постачальник / тощо" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="addProductBtn">Додати / Оновити + Прихід</button>
+          <span class="mini">Логіка: якщо SKU вже існує — робимо прихід і оновлюємо середню собівартість.</span>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Назва</th>
+              <th class="right">Залишок</th>
+              <th class="right">Собівартість/шт (UAH)</th>
+              <th class="right">Ціна продажу (UAH)</th>
+              <th class="right">Вартість залишку (UAH)</th>
+              <th>Статус</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody id="productsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="panel" id="tab-clients" style="display:none">
+      <div class="row">
+        <div class="h2">Клієнти</div>
+        <div class="spacer"></div>
+        <button class="btn" id="exportClients">📩 Експорт CSV</button>
+      </div>
+
+      <div class="card">
+        <div class="h2" style="margin-top:0">Додати клієнта</div>
+        <div class="form">
+          <div class="field">
+            <label>Ім'я клієнта</label>
+            <input id="cName" placeholder="Іван / Магазин Х" />
+          </div>
+          <div class="field">
+            <label>Телефон</label>
+            <input id="cPhone" placeholder="+380..." />
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>Email (опціонально)</label>
+            <input id="cEmail" placeholder="name@email.com" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="addClientBtn">Додати клієнта</button>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ім'я</th>
+              <th>Телефон</th>
+              <th>Email</th>
+              <th class="right">Покупок</th>
+              <th class="right">Сума (UAH)</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody id="clientsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SALES -->
+    <section class="panel" id="tab-sales" style="display:none">
+      <div class="row">
+        <div class="h2">Продажі</div>
+        <div class="spacer"></div>
+        <button class="btn" id="exportSales">💾 Експорт CSV</button>
+      </div>
+
+      <div class="card">
+        <div class="h2" style="margin-top:0">Оформити продаж</div>
+
+        <div class="form">
+          <div class="field">
+            <label>Товар</label>
+            <select id="sProduct"></select>
+          </div>
+          <div class="field">
+            <label>Клієнт (опціонально)</label>
+            <select id="sClient"></select>
+          </div>
+
+          <div class="field">
+            <label>К-сть</label>
+            <input id="sQty" inputmode="decimal" placeholder="1" />
+          </div>
+          <div class="field">
+            <label>Ціна продажу за 1 (UAH)</label>
+            <input id="sPrice" inputmode="decimal" placeholder="0" />
+          </div>
+
+          <div class="field">
+            <label>Додаткові витрати (UAH)</label>
+            <input id="sExtra" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Коментар</label>
+            <input id="sNote" placeholder="НП / OLX / знижка..." />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="addSaleBtn">Записати продаж</button>
+          <span class="mini">Автоматично списує залишок і рахує прибуток/маржу.</span>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>SKU</th>
+              <th>Товар</th>
+              <th>Клієнт</th>
+              <th class="right">К-сть</th>
+              <th class="right">Виручка</th>
+              <th class="right">Собівартість</th>
+              <th class="right">Витрати</th>
+              <th class="right">Прибуток</th>
+              <th class="right">Маржа %</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody id="salesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* =========================
+   STORAGE + DATA MODEL
+========================= */
+
+const KEY = "zimin_warehouse_v1";
+
+const defaultState = {
+  ui: { currency: "UAH", tab: "dash" },
+  rates: { USD: "", CNY: "" }, // to UAH
+  products: [], // {id, sku, name, qty, avgCostUah, sellUah, low, lastNote}
+  clients: [],  // {id, name, phone, email}
+  sales: []     // {id, ts, sku, productId, clientId, qty, priceUah, extraUah, cogsUah, revenueUah, profitUah, marginPct, note}
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return structuredClone(defaultState);
+    const s = JSON.parse(raw);
+    return { ...structuredClone(defaultState), ...s };
+  }catch(e){
+    return structuredClone(defaultState);
+  }
+}
+function saveState(){
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+function uid(prefix="id"){
+  return prefix + "_" + Math.random().toString(16).slice(2) + Date.now().toString(16);
+}
+
+let state = loadState();
+
+/* =========================
+   HELPERS
+========================= */
+
+function n(x){ // parse number safely
+  const v = (x ?? "").toString().replace(",", ".").trim();
+  const num = Number(v);
+  return Number.isFinite(num) ? num : 0;
+}
+function moneyUAH(x){
+  const v = Number(x || 0);
+  return v.toLocaleString("uk-UA",{minimumFractionDigits:2, maximumFractionDigits:2}) + " ₴";
+}
+function fmtCur(cur, uah){
+  cur = cur || "UAH";
+  if(cur === "UAH") return moneyUAH(uah);
+
+  const r = getRate(cur);
+  if(!r) return "—";
+  const val = uah / r;
+  const sym = cur === "USD" ? "$" : (cur === "CNY" ? "¥" : cur + " ");
+  return val.toLocaleString("uk-UA",{minimumFractionDigits:2, maximumFractionDigits:2}) + " " + sym;
+}
+function getRate(cur){
+  if(cur === "UAH") return 1;
+  const v = n(state.rates[cur]);
+  return v > 0 ? v : 0;
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.style.display="none", 2200);
+}
+function byId(id){ return document.getElementById(id); }
+
+function currentCurrency(){ return state.ui.currency || "UAH"; }
+
+/* =========================
+   NAV (tabs + currency)
+========================= */
+
+function setTab(tab){
+  state.ui.tab = tab;
+  saveState();
+  document.querySelectorAll(".tabbtn").forEach(b=>{
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  ["dash","products","clients","sales"].forEach(t=>{
+    byId("tab-"+t).style.display = (t===tab) ? "block" : "none";
+  });
+  renderAll();
+}
+document.querySelectorAll(".tabbtn").forEach(b=>{
+  b.addEventListener("click", ()=> setTab(b.dataset.tab));
+});
+
+function setCurrency(cur){
+  state.ui.currency = cur;
+  saveState();
+  document.querySelectorAll("#currencySeg button").forEach(btn=>{
+    btn.classList.toggle("active", btn.dataset.cur === cur);
+  });
+  renderAll();
+}
+document.querySelectorAll("#currencySeg button").forEach(btn=>{
+  btn.addEventListener("click", ()=> setCurrency(btn.dataset.cur));
+});
+
+/* =========================
+   RATES
+========================= */
+function loadRatesUI(){
+  byId("rateUSD").value = state.rates.USD ?? "";
+  byId("rateCNY").value = state.rates.CNY ?? "";
+}
+byId("saveRatesBtn").addEventListener("click", ()=>{
+  state.rates.USD = byId("rateUSD").value.trim();
+  state.rates.CNY = byId("rateCNY").value.trim();
+  saveState();
+  toast("Курси збережено ✅");
+  renderAll();
+});
+
+/* =========================
+   PRODUCTS (add + table)
+========================= */
+
+function findProductBySku(sku){
+  return state.products.find(p => p.sku.toUpperCase() === sku.toUpperCase());
